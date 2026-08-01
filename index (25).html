@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portesis — An investment thesis, drafted in seconds</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html,body{ background:#09090B; }
+  body{ font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:'Geist Mono','IBM Plex Mono',monospace; }
+  ::selection{ background:#7170ff; color:#fff; }
+
+  /* ticker tape */
+  .tape-wrap{ overflow:hidden; white-space:nowrap; }
+  .tape{ display:inline-block; animation: scroll 40s linear infinite; }
+  @keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+  @media (prefers-reduced-motion: reduce){ .tape{ animation:none; } }
+
+  /* blinking cursor */
+  .cursor{ animation: blink 1s step-end infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* fade up on load */
+  .fade-up{ opacity:0; transform:translateY(16px); animation: fadeUp .7s ease forwards; }
+  @keyframes fadeUp{ to{ opacity:1; transform:translateY(0); } }
+
+  .loading-bar{ position:relative; overflow:hidden; }
+  .loading-bar::after{
+    content:''; position:absolute; left:-40%; top:0; width:40%; height:100%;
+    background:#7170ff; animation:sweep 1.1s ease-in-out infinite;
+  }
+  @keyframes sweep{ 0%{left:-40%;} 100%{left:100%;} }
+
+  /* AI score rings */
+  .ring{
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .ring-inner{
+    border-radius:50%;
+    background:#09090B;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Geist Mono','IBM Plex Mono',monospace;
+    font-weight:600;
+  }
+</style>
+</head>
+<body class="text-white">
+
+<!-- Ticker tape -->
+<div class="tape-wrap border-b border-zinc-800 bg-[#09090B] py-2">
+  <div class="tape mono text-[11px] text-zinc-500" id="tape"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="fixed top-[33px] left-0 right-0 z-50 border-b border-zinc-800 bg-[#09090B]/80 backdrop-blur-md">
+  <div class="w-full flex justify-center px-6 py-4">
+    <div class="w-full max-w-5xl flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 100 100" fill="none" class="text-white">
+          <path d="M20 30 L50 10 L80 30 L80 70 L50 90 L20 70 Z" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+          <path d="M50 10 L50 50 L20 30" fill="#09090B"/>
+          <path d="M50 50 L80 70 L50 90" fill="#09090B"/>
+        </svg>
+        <span class="font-semibold">portesis</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#generate" class="text-sm text-zinc-400 hover:text-white transition-colors">Generate</a>
+        <a href="#top-picks" class="text-sm text-zinc-400 hover:text-white transition-colors">Top Picks</a>
+        <a href="#portfolio" class="text-sm text-zinc-400 hover:text-white transition-colors">Portfolio</a>
+        <a href="#how-it-works" class="text-sm text-zinc-400 hover:text-white transition-colors">How it works</a>
+        <a href="#pricing" class="text-sm text-zinc-400 hover:text-white transition-colors">Pricing</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline-block text-[11px] mono text-zinc-500 border border-zinc-800 px-2.5 py-1 rounded-full">MVP PREVIEW</span>
+        <a href="#generate" class="text-sm text-white bg-zinc-800 hover:bg-zinc-700 px-3.5 py-1.5 rounded-md border border-zinc-700 transition-colors">Generate thesis</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="relative overflow-hidden pt-[150px] pb-24">
+  <div class="absolute pointer-events-none" style="top:10%; left:50%; transform:translateX(-50%); width:1200px; height:700px; background:radial-gradient(ellipse at center, rgba(99,102,241,0.10) 0%, transparent 70%);"></div>
+
+  <div class="relative z-10 w-full flex justify-center px-6">
+    <div class="w-full max-w-3xl text-center">
+      <div class="fade-up text-[11px] mono text-indigo-300 uppercase tracking-[0.15em] mb-5">Equity research, on demand</div>
+      <h1 class="fade-up text-4xl md:text-5xl lg:text-[56px] font-medium leading-[1.08] text-balance" style="animation-delay:.05s;">
+        An investment thesis, <span class="text-zinc-500">drafted in seconds.</span>
+      </h1>
+      <p class="fade-up mt-6 text-lg text-zinc-400 max-w-xl mx-auto" style="animation-delay:.1s;">
+        Type a ticker. Get a structured read on the business, its growth drivers, risks, and both sides of the bull/bear debate — grounded in live market data.
+      </p>
+      <div class="fade-up mt-8 flex items-center justify-center gap-6" style="animation-delay:.15s;">
+        <a href="#generate" class="px-5 py-2.5 bg-white text-zinc-900 font-medium rounded-lg hover:bg-zinc-100 transition-colors text-sm">Generate a thesis</a>
+        <span class="text-zinc-300 font-medium flex items-center gap-2 text-sm">
+          <span class="text-zinc-500">New:</span> live pricing dashboard <span aria-hidden="true">→</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terminal card -->
+  <div class="relative z-10 w-full flex justify-center px-6 mt-16" id="generate">
+    <div class="fade-up w-full max-w-2xl" style="animation-delay:.2s;">
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden shadow-2xl shadow-black/40">
+        <div class="flex items-center gap-2 px-4 py-2.5 border-b border-zinc-800">
+          <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+          <span class="mono text-[11px] text-zinc-500 mx-auto">portesis://generate</span>
+        </div>
+        <div class="px-5 py-5">
+          <div class="flex items-center gap-2 mono text-base">
+            <span class="text-indigo-400">&gt;</span>
+            <input id="ticker-input" placeholder="Enter a ticker — e.g. NVDA" maxlength="6" autocomplete="off" spellcheck="false"
+              class="flex-1 bg-transparent border-none outline-none text-white placeholder-zinc-600 uppercase tracking-wide text-base">
+            <span class="cursor w-[2px] h-[18px] bg-indigo-400"></span>
+          </div>
+
+          <div id="quote-row" class="hidden mt-4 pt-4 border-t border-dashed border-zinc-800 items-baseline justify-between mono">
+            <div>
+              <div id="quote-name" class="text-[12px] text-zinc-500">—</div>
+              <div id="quote-price" class="text-xl">—</div>
+            </div>
+            <div id="quote-change" class="text-[13px]">—</div>
+          </div>
+
+          <button id="go-btn" class="mt-5 w-full rounded-lg py-3 text-sm font-medium transition-colors"
+            style="background:#7170ff; color:white;">
+            Generate thesis
+          </button>
+        </div>
+      </div>
+      <div class="text-center text-[12.5px] text-zinc-500 mt-4">Your first thesis is free. Unlimited theses for $15/mo — coming soon.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Report -->
+<div class="relative z-10 w-full flex justify-center px-6" id="report-wrap"></div>
+
+<!-- Top Picks -->
+<section class="relative z-20 py-28 border-t border-zinc-800" id="top-picks" style="background:#09090B;">
+  <div class="w-full flex justify-center px-6">
+    <div class="w-full max-w-4xl">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-3">
+        <div>
+          <div class="text-[11px] mono text-indigo-300 uppercase tracking-wider mb-2">Screener</div>
+          <h2 class="text-3xl md:text-4xl font-medium tracking-tight">Today's top picks</h2>
+        </div>
+        <button id="load-picks-btn" class="self-start md:self-auto px-4 py-2 text-sm rounded-lg border border-zinc-700 hover:border-zinc-500 transition-colors">
+          Run screener
+        </button>
+      </div>
+      <p class="text-zinc-500 text-sm max-w-2xl mb-8 leading-relaxed">
+        Scored across a fixed watchlist of 50 established companies across sectors — not a full market scan. The AI Score averages three sub-scores computed from live data: <b class="text-zinc-400">Growth Potential</b> (valuation, revenue momentum, and remaining size headroom), <b class="text-zinc-400">Financials</b> (net + gross margin), and <b class="text-zinc-400">Risk</b> (beta and price volatility, higher = lower risk). To stay within the free API tier's rate limits across 50 tickers, this screener excludes analyst ratings/price targets (those are still included in the single-ticker report above, where fetching just one ticker's data is safe). Sentiment scoring isn't available yet on free data either, so it's excluded rather than faked. <span class="text-zinc-600">Coming with a paid data plan: up to 100 tickers, analyst consensus + price targets in the screener, and sector/market-cap filters.</span>
+      </p>
+      <div id="top-picks-body">
+        <div class="text-sm text-zinc-500 mono">Click "Run screener" to score the watchlist live.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Portfolio -->
+<section class="relative z-20 py-28 border-t border-zinc-800" id="portfolio" style="background:#09090B;">
+  <div class="w-full flex justify-center px-6">
+    <div class="w-full max-w-4xl">
+      <div class="text-[11px] mono text-indigo-300 uppercase tracking-wider mb-2">Your holdings</div>
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight mb-3">My Portfolio</h2>
+      <p class="text-zinc-500 text-sm max-w-2xl mb-8 leading-relaxed">
+        Add the tickers you hold, then run a rating. You'll get a per-holding AI Score plus a portfolio-level breakdown — concentration by sector and market-cap size, an average risk/growth/financials read, and a plain-language summary of what that combination implies. Formula-based, same methodology as the screener above — not a qualitative AI judgment, and not investment advice. Saved locally in this browser only.
+      </p>
+
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 md:p-6 mb-6">
+        <div class="flex gap-2 mb-4">
+          <input id="portfolio-input" placeholder="Add a ticker — e.g. AAPL" maxlength="6" autocomplete="off" spellcheck="false"
+            class="flex-1 bg-transparent border border-zinc-800 rounded-lg px-3 py-2 text-sm mono uppercase outline-none focus:border-indigo-500/50 placeholder-zinc-600">
+          <button id="portfolio-add-btn" class="px-4 py-2 text-sm rounded-lg border border-zinc-700 hover:border-zinc-500 transition-colors">Add</button>
+        </div>
+        <div id="portfolio-chips" class="flex flex-wrap gap-2 mb-2"></div>
+        <div id="portfolio-empty" class="text-sm text-zinc-600">No holdings added yet.</div>
+      </div>
+
+      <button id="rate-portfolio-btn" class="px-4 py-2 text-sm rounded-lg font-medium transition-colors mb-8" style="background:#7170ff; color:white;">
+        Rate my portfolio
+      </button>
+
+      <div id="portfolio-results"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Feature cards -->
+<section class="relative z-20 py-32 border-t border-zinc-800" style="background:#09090B;">
+  <div class="w-full flex justify-center px-6">
+    <div class="w-full max-w-5xl">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 mb-16">
+        <h2 class="text-3xl sm:text-4xl md:text-5xl max-w-md font-medium leading-[1.1] tracking-tight">Built for how investors actually think</h2>
+        <p class="text-zinc-400 leading-relaxed max-w-md">
+          Portesis structures the same questions every serious research process asks — business quality, growth drivers, risk, and valuation — into one consistent read for every ticker.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-[24px] border border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 transition-colors p-6 h-[260px] flex flex-col justify-between">
+          <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-300 mono text-sm">01</div>
+          <div>
+            <h3 class="font-medium text-lg mb-1">Structured, every time</h3>
+            <p class="text-zinc-500 text-sm leading-relaxed">Overview, drivers, moat, risks, bull case, bear case, key metrics — the same seven sections for every ticker.</p>
+          </div>
+        </div>
+        <div class="rounded-[24px] border border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 transition-colors p-6 h-[260px] flex flex-col justify-between">
+          <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-300 mono text-sm">02</div>
+          <div>
+            <h3 class="font-medium text-lg mb-1">Live market data</h3>
+            <p class="text-zinc-500 text-sm leading-relaxed">Price, range, market cap, and key statistics pulled in real time — not a stale training-data snapshot.</p>
+          </div>
+        </div>
+        <div class="rounded-[24px] border border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 transition-colors p-6 h-[260px] flex flex-col justify-between">
+          <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-300 mono text-sm">03</div>
+          <div>
+            <h3 class="font-medium text-lg mb-1">Both sides of the trade</h3>
+            <p class="text-zinc-500 text-sm leading-relaxed">Every thesis includes a bull case and a bear case, side by side — so you argue with it, not just read it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="relative z-20 py-28 border-t border-zinc-800" id="pricing" style="background:#09090B;">
+  <div class="w-full flex justify-center px-6">
+    <div class="w-full max-w-2xl text-center">
+      <h2 class="text-3xl md:text-4xl font-medium tracking-tight">Free to start. $15/mo for unlimited.</h2>
+      <p class="mt-4 text-zinc-400">Your first thesis is on us. After that, unlimited report generation is $15/month — coming soon.</p>
+      <a href="#generate" class="inline-block mt-8 px-5 py-2.5 bg-white text-zinc-900 font-medium rounded-lg hover:bg-zinc-100 transition-colors text-sm">Generate your first thesis</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-zinc-800 py-14 px-6" style="background:#09090B;">
+  <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <svg width="16" height="16" viewBox="0 0 100 100" fill="none" class="text-zinc-500">
+        <path d="M20 30 L50 10 L80 30 L80 70 L50 90 L20 70 Z" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+        <path d="M50 10 L50 50 L20 30" fill="#09090B"/>
+        <path d="M50 50 L80 70 L50 90" fill="#09090B"/>
+      </svg>
+      <span class="text-zinc-500 text-sm">Portesis</span>
+    </div>
+    <p class="text-zinc-600 text-[12.5px] text-center">Not investment advice · Data delayed / for demonstration purposes</p>
+  </div>
+</footer>
+
+<script>
+const FINNHUB_KEY = "d9m8nk9r01qpfnk7hakgd9m8nk9r01qpfnk7hal0";
+
+// ---------------- Ticker tape (live) ----------------
+const TAPE_SYMBOLS = ["AAPL","MSFT","NVDA","TSLA","AMZN","GOOGL","META","AMD","NFLX","JPM"];
+
+async function fetchTapeQuote(symbol){
+  try{
+    const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${FINNHUB_KEY}`);
+    const q = await res.json();
+    if (!q || q.c === 0) return null;
+    return { symbol, pct: q.dp, up: q.dp >= 0 };
+  }catch(e){ return null; }
+}
+
+async function renderTape(){
+  const tapeEl = document.getElementById('tape');
+  tapeEl.innerHTML = `<span class="mr-8 text-zinc-600">Loading live prices…</span>`;
+
+  const results = await Promise.all(TAPE_SYMBOLS.map(fetchTapeQuote));
+  const valid = results.filter(r => r !== null);
+
+  if (!valid.length){
+    tapeEl.innerHTML = `<span class="mr-8 text-zinc-600">Live prices unavailable right now</span>`;
+    return;
+  }
+
+  const row = valid.map(({symbol, pct, up}) =>
+    `<span class="mr-8"><b class="text-zinc-300 font-medium mr-1.5">${symbol}</b><span class="${up?'text-emerald-400':'text-red-400'}">${up?'+':''}${pct.toFixed(2)}%</span></span>`
+  ).join("");
+  tapeEl.innerHTML = row + row; // duplicated for seamless scroll loop
+}
+renderTape();
+setInterval(renderTape, 60000); // refresh every 60s
+
+// ---------------- Live quote ----------------
+const input = document.getElementById('ticker-input');
+const quoteRow = document.getElementById('quote-row');
+const quoteName = document.getElementById('quote-name');
+const quotePrice = document.getElementById('quote-price');
+const quoteChange = document.getElementById('quote-change');
+const goBtn = document.getElementById('go-btn');
+
+let debounceTimer;
+let lastQuoteData = null;
+
+input.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  const sym = input.value.trim().toUpperCase();
+  if (!sym){ quoteRow.classList.add('hidden'); quoteRow.classList.remove('flex'); lastQuoteData = null; return; }
+  debounceTimer = setTimeout(() => fetchQuote(sym), 400);
+});
+
+async function fetchQuote(symbol){
+  try{
+    const [quoteRes, profileRes, metricRes, recRes, ptRes] = await Promise.all([
+      fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${FINNHUB_KEY}`),
+      fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${symbol}&token=${FINNHUB_KEY}`),
+      fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${symbol}&metric=all&token=${FINNHUB_KEY}`),
+      fetch(`https://finnhub.io/api/v1/stock/recommendation?symbol=${symbol}&token=${FINNHUB_KEY}`).catch(() => null),
+      fetch(`https://finnhub.io/api/v1/stock/price-target?symbol=${symbol}&token=${FINNHUB_KEY}`).catch(() => null)
+    ]);
+    const quote = await quoteRes.json();
+    const profile = await profileRes.json();
+    const metricData = await metricRes.json();
+    const m = (metricData && metricData.metric) ? metricData.metric : {};
+    const recArr = recRes ? await recRes.json().catch(() => null) : null;
+    const rec = (Array.isArray(recArr) && recArr.length) ? recArr[0] : null;
+    const pt = ptRes ? await ptRes.json().catch(() => null) : null;
+
+    quoteRow.classList.remove('hidden');
+    quoteRow.classList.add('flex');
+
+    if (!quote || quote.c === 0){
+      quoteName.textContent = "No live data found for this symbol";
+      quotePrice.textContent = "—";
+      quoteChange.textContent = "";
+      lastQuoteData = null;
+      return;
+    }
+
+    const price = quote.c;
+    const change = quote.d;
+    const pct = quote.dp;
+    const up = change >= 0;
+
+    quoteName.textContent = profile.name ? `${profile.name} · ${symbol}` : symbol;
+    quotePrice.textContent = `$${price.toFixed(2)}`;
+    quoteChange.textContent = `${up ? '+' : ''}${change.toFixed(2)} (${up ? '+' : ''}${pct.toFixed(2)}%)`;
+    quoteChange.className = `text-[13px] ${up ? 'text-emerald-400' : 'text-red-400'}`;
+
+    lastQuoteData = {
+      symbol,
+      name: profile.name || symbol,
+      industry: profile.finnhubIndustry || null,
+      price, change, pct, up,
+      high: quote.h, low: quote.l, prevClose: quote.pc, open: quote.o,
+      marketCap: profile.marketCapitalization,
+      currency: profile.currency || 'USD',
+      exchange: profile.exchange || '—',
+      peTTM: m.peTTM,
+      peForward: m.peExclExtraTTM || m.forwardPE,
+      epsTTM: m.epsInclExtraItemsTTM || m.epsTTM,
+      revenueTTM: m.revenuePerShareTTM && profile.shareOutstanding
+        ? m.revenuePerShareTTM * profile.shareOutstanding
+        : undefined,
+      netMargin: m.netProfitMarginTTM,
+      grossMargin: m.grossMarginTTM,
+      revenueGrowth: m.revenueGrowthTTMYoy,
+      beta: m.beta,
+      week52High: m['52WeekHigh'],
+      week52Low: m['52WeekLow'],
+      dividendYield: m.dividendYieldIndicatedAnnual,
+      sharesOut: profile.shareOutstanding,
+      volume: quote.v,
+      analystRec: rec,
+      priceTargetMean: pt && pt.targetMean ? pt.targetMean : undefined
+    };
+  }catch(e){
+    quoteRow.classList.remove('hidden');
+    quoteRow.classList.add('flex');
+    quoteName.textContent = "Couldn't load live data";
+    quotePrice.textContent = "—";
+    quoteChange.textContent = "";
+    lastQuoteData = null;
+  }
+}
+
+// ---------------- AI Score methodology (formula-based, explainable) ----------------
+// All sub-scores are 0-10. null = insufficient data, rendered as "—", excluded from the average.
+
+function scoreValuationComponent(marketCapMillions, revenueTTM){
+  if (!revenueTTM || revenueTTM <= 0 || !marketCapMillions) return null;
+  const ps = (marketCapMillions * 1e6) / revenueTTM;
+  let score;
+  if (ps <= 10) score = 10 - ps * 0.4;
+  else score = 6 - (ps - 10) * 0.3;
+  return Math.max(0, Math.min(10, score));
+}
+
+function scoreSizeHeadroom(marketCapMillions){
+  // A company's realistic upside is capped by how large it already is.
+  // A $2B company can plausibly 10x. A $4T company mathematically can't.
+  if (!marketCapMillions && marketCapMillions !== 0) return null;
+  const capB = marketCapMillions / 1000; // billions
+  if (capB <= 10) return 10;
+  if (capB <= 50) return 9;
+  if (capB <= 200) return 7.5;
+  if (capB <= 500) return 6.5;
+  if (capB <= 1000) return 5.5;
+  if (capB <= 2000) return 4.5;
+  return 3.5; // mega-cap ($2T+) — still a fine business, just structurally limited runway left
+}
+
+function scoreGrowthMomentum(revenueGrowth){
+  if (revenueGrowth === undefined || revenueGrowth === null) return null;
+  return Math.max(0, Math.min(10, 3 + revenueGrowth / 4)); // 0% -> 3, 28% -> 10
+}
+
+function scoreAnalystConsensus(rec){
+  if (!rec) return null;
+  const total = (rec.strongBuy||0)+(rec.buy||0)+(rec.hold||0)+(rec.sell||0)+(rec.strongSell||0);
+  if (!total) return null;
+  const weighted = (rec.strongBuy||0)*2 + (rec.buy||0)*1 - (rec.sell||0)*1 - (rec.strongSell||0)*2;
+  const normalized = ((weighted/(total*2)) + 1) / 2; // -> 0..1
+  return normalized * 10;
+}
+
+function scorePriceTargetUpside(targetMean, currentPrice){
+  if (!targetMean || !currentPrice) return null;
+  const upsidePct = ((targetMean - currentPrice) / currentPrice) * 100;
+  return Math.max(0, Math.min(10, 5 + upsidePct / 5)); // 0% upside -> 5, 25% -> 10, -25% -> 0
+}
+
+function scoreGrowthPotential(marketCapMillions, revenueTTM, revenueGrowth, analystScore, ptUpsideScore){
+  const valuation = scoreValuationComponent(marketCapMillions, revenueTTM);
+  const headroom = scoreSizeHeadroom(marketCapMillions);
+  const momentum = scoreGrowthMomentum(revenueGrowth);
+  return combineScores([valuation, headroom, momentum, analystScore, ptUpsideScore]);
+}
+
+function scoreProfitability(netMargin, grossMargin){
+  const parts = [];
+  if (netMargin !== undefined && netMargin !== null) parts.push(Math.max(0, Math.min(10, netMargin / 4)));   // 40% net margin -> 10, 10% -> 2.5
+  if (grossMargin !== undefined && grossMargin !== null) parts.push(Math.max(0, Math.min(10, grossMargin / 8))); // 80% gross margin -> 10, 20% -> 2.5
+  if (!parts.length) return null;
+  return parts.reduce((a,b) => a+b, 0) / parts.length;
+}
+
+function scoreRisk(beta, low, high, price){
+  const parts = [];
+  if (beta !== undefined && beta !== null) parts.push(Math.max(0, Math.min(10, 10 - Math.abs(beta - 1) * 5))); // beta=1 -> 10
+  if (low && high && price) {
+    const range = (high - low) / price;
+    parts.push(Math.max(0, Math.min(10, 10 - range * 10)));
+  }
+  if (!parts.length) return null;
+  return parts.reduce((a,b) => a+b, 0) / parts.length;
+}
+
+function combineScores(scores){
+  const valid = scores.filter(s => s !== null && s !== undefined);
+  if (!valid.length) return null;
+  return valid.reduce((a,b) => a+b, 0) / valid.length;
+}
+
+function ratingLabel(overall){
+  if (overall === null) return { text: "No score", color: "#71717a" };
+  if (overall >= 8) return { text: "Strong Buy", color: "#34d399" };
+  if (overall >= 6) return { text: "Buy", color: "#4ade80" };
+  if (overall >= 4) return { text: "Hold", color: "#fbbf24" };
+  if (overall >= 2) return { text: "Avoid", color: "#fb923c" };
+  return { text: "Strong Avoid", color: "#f87171" };
+}
+
+function ringColor(score){
+  if (score === null || score === undefined) return "#3f3f46";
+  if (score >= 6) return "#34d399";
+  if (score >= 4) return "#fbbf24";
+  return "#f87171";
+}
+
+function ringHTML(score, size, thickness){
+  const s = score === null || score === undefined ? 0 : score;
+  const pct = (s / 10) * 100;
+  const color = ringColor(score);
+  const inner = size - thickness * 2;
+  return `
+    <div class="ring" style="width:${size}px;height:${size}px;background:conic-gradient(${color} ${pct}%, #27272a 0);">
+      <div class="ring-inner" style="width:${inner}px;height:${inner}px; font-size:${Math.max(11, inner*0.32)}px; color:#fff;">
+        ${score === null || score === undefined ? '—' : Math.round(score)}
+      </div>
+    </div>
+  `;
+}
+
+function buildAiScoreHTML(q){
+  if (!q) return '';
+  const analystScore = scoreAnalystConsensus(q.analystRec);
+  const ptScore = scorePriceTargetUpside(q.priceTargetMean, q.price);
+  const potential = scoreGrowthPotential(q.marketCap, q.revenueTTM, q.revenueGrowth, analystScore, ptScore);
+  const profitability = scoreProfitability(q.netMargin, q.grossMargin);
+  const risk = scoreRisk(q.beta, q.week52Low, q.week52High, q.price);
+  const overall = combineScores([potential, profitability, risk]);
+  const rating = ratingLabel(overall);
+
+  return `
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 md:p-6 mb-6 flex flex-col sm:flex-row items-center sm:items-stretch gap-6">
+      <div class="flex flex-col items-center justify-center text-center">
+        <div class="text-[11px] mono text-zinc-500 uppercase tracking-wider mb-3">AI Score</div>
+        ${ringHTML(overall, 84, 8)}
+        <div class="mt-2 text-sm font-medium" style="color:${rating.color}">${rating.text}</div>
+      </div>
+      <div class="flex-1 grid grid-cols-3 gap-4 items-center">
+        <div class="flex flex-col items-center gap-2">
+          ${ringHTML(profitability, 48, 5)}
+          <span class="text-[11px] text-zinc-500 text-center">Financials</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          ${ringHTML(potential, 48, 5)}
+          <span class="text-[11px] text-zinc-500 text-center">Growth Potential</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          ${ringHTML(risk, 48, 5)}
+          <span class="text-[11px] text-zinc-500 text-center">Low Risk</span>
+        </div>
+      </div>
+    </div>
+    <div class="text-[11.5px] text-zinc-600 mb-6 -mt-3">Formula-based on live fundamentals, not a qualitative AI judgment. Growth Potential now also factors in analyst consensus ratings and price-target upside where Finnhub provides them (often limited on the free tier). Financials is net + gross margin, scaled so high-but-typical margins don't all cluster at 9-10. Sentiment sub-score not yet available. Not investment advice.</div>
+  `;
+}
+
+function fmtMarketCap(millions){
+  if (!millions && millions !== 0) return "—";
+  const billions = millions / 1000;
+  if (billions >= 1000) return `$${(billions/1000).toFixed(2)}T`;
+  return `$${billions.toFixed(1)}B`;
+}
+function fmtBig(n){
+  if (n === undefined || n === null || isNaN(n)) return "—";
+  if (n >= 1e12) return `$${(n/1e12).toFixed(2)}T`;
+  if (n >= 1e9) return `$${(n/1e9).toFixed(2)}B`;
+  if (n >= 1e6) return `$${(n/1e6).toFixed(1)}M`;
+  return `$${n.toFixed(0)}`;
+}
+function fmtNum(n, decimals=2){
+  if (n === undefined || n === null || isNaN(n)) return "—";
+  return Number(n).toFixed(decimals);
+}
+function fmtShares(millions){
+  if (!millions && millions !== 0) return "—";
+  const billions = millions / 1000;
+  if (billions >= 1) return `${billions.toFixed(2)}B`;
+  return `${millions.toFixed(1)}M`;
+}
+function fmtVolume(v){
+  if (!v && v !== 0) return "—";
+  return Math.round(v).toLocaleString('en-US');
+}
+
+// ---------------- Mock thesis content ----------------
+function generateThesisContent(q, symbol){
+  const name = q ? q.name : symbol;
+  const industry = q && q.industry ? q.industry : "its industry";
+  const growth = q && q.revenueGrowth !== undefined && q.revenueGrowth !== null ? q.revenueGrowth : null;
+  const margin = q && q.netMargin !== undefined && q.netMargin !== null ? q.netMargin : null;
+  const marketCapB = q && q.marketCap ? q.marketCap / 1000 : null;
+  const ps = (q && q.revenueTTM) ? (q.marketCap * 1e6) / q.revenueTTM : null;
+
+  const sizeDesc = marketCapB === null ? "an unspecified size"
+    : marketCapB >= 2000 ? "one of the largest companies in the market by market cap"
+    : marketCapB >= 200 ? "a large-cap company"
+    : marketCapB >= 10 ? "a mid-cap company"
+    : "a small-cap company";
+
+  const growthDesc = growth === null ? "revenue growth data isn't available for this ticker on the current data feed"
+    : growth >= 20 ? `revenue has grown roughly ${growth.toFixed(1)}% year-over-year, a pace well above the market average`
+    : growth >= 5 ? `revenue has grown roughly ${growth.toFixed(1)}% year-over-year, a moderate but steady pace`
+    : growth >= 0 ? `revenue growth has been modest, around ${growth.toFixed(1)}% year-over-year`
+    : `revenue has contracted roughly ${Math.abs(growth).toFixed(1)}% year-over-year`;
+
+  const marginDesc = margin === null ? "margin data isn't available for this ticker"
+    : margin >= 20 ? `net margins are strong, around ${margin.toFixed(1)}%`
+    : margin >= 8 ? `net margins are reasonable, around ${margin.toFixed(1)}%`
+    : margin >= 0 ? `net margins are thin, around ${margin.toFixed(1)}%`
+    : `the company is currently operating at a net loss (margin around ${margin.toFixed(1)}%)`;
+
+  const valuationDesc = ps === null ? "a current price-to-sales ratio isn't available for this ticker"
+    : ps <= 5 ? `trading at roughly ${ps.toFixed(1)}x revenue, which is inexpensive relative to typical market multiples`
+    : ps <= 10 ? `trading at roughly ${ps.toFixed(1)}x revenue, a fairly reasonable multiple`
+    : ps <= 20 ? `trading at roughly ${ps.toFixed(1)}x revenue, a premium multiple that assumes continued strong growth`
+    : `trading at roughly ${ps.toFixed(1)}x revenue, a steep multiple that leaves little room for disappointment`;
+
+  return {
+    overview: [
+      `${name} operates in ${industry}, and is ${sizeDesc} at current market prices.`,
+      `On a trailing-twelve-month basis, ${growthDesc}, and ${marginDesc}.`
+    ],
+    growth: [
+      `Continued execution within ${industry} remains the primary swing factor for ${name}'s medium-term growth.`,
+      growth !== null && growth >= 10
+        ? `Current growth momentum (${growth.toFixed(1)}% YoY) suggests demand for its core products or services is currently expanding.`
+        : `Growth has been comparatively modest recently, so re-acceleration — new products, new markets, or industry tailwinds — would matter more here than for a faster grower.`,
+      `Margin trajectory (currently ${margin !== null ? margin.toFixed(1)+'%' : 'undisclosed'} net margin) will shape how much of any revenue growth converts to earnings growth.`
+    ],
+    moat: [
+      `Position within ${industry} relative to direct competitors — market share, brand, and switching costs — is the core determinant of durability here.`,
+      `Scale (${sizeDesc}) generally correlates with negotiating leverage over suppliers and distribution, though this varies a lot by sector.`,
+      `Any proprietary technology, regulatory licensing, or network effects specific to ${name}'s business would reinforce this further — that level of detail isn't yet available from this data feed.`
+    ],
+    risks: [
+      `Valuation: the stock is ${valuationDesc}.`,
+      `Sector-specific risk within ${industry}, including competitive intensity and demand cyclicality.`,
+      margin !== null && margin < 5 ? `Thin or negative margins leave limited buffer if costs rise or pricing weakens.` : `Any deterioration in current margins would compress earnings faster than revenue.`,
+      `Macro sensitivity — rates, currency, and broader market risk appetite — affects most equities including this one.`
+    ],
+    bull: `If ${name} sustains or improves on its current ${growth !== null ? growth.toFixed(1)+'% revenue growth' : 'growth trajectory'} while holding or expanding margins, the current ${ps !== null ? ps.toFixed(1)+'x revenue' : 'valuation'} multiple looks more reasonable in hindsight, and shares could re-rate higher as the market gives it credit for that execution.`,
+    bear: `If growth decelerates from here, or margins compress due to competition or cost pressure within ${industry}, the current valuation offers little cushion, and the stock could underperform even without a broader market selloff.`,
+    metrics: [
+      `Revenue growth (ttm): ${growth !== null ? growth.toFixed(1)+'% YoY' : '— not available'}`,
+      `Net margin (ttm): ${margin !== null ? margin.toFixed(1)+'%' : '— not available'}`,
+      `Market cap: ${marketCapB !== null ? (marketCapB >= 1000 ? '$'+(marketCapB/1000).toFixed(2)+'T' : '$'+marketCapB.toFixed(1)+'B') : '— not available'}`
+    ]
+  };
+}
+
+const reportWrap = document.getElementById('report-wrap');
+
+function statRow(label, value){
+  return `
+    <div class="flex justify-between items-baseline py-2.5 border-t border-zinc-800 text-sm">
+      <span class="text-zinc-500">${label}</span>
+      <span class="mono font-medium">${value}</span>
+    </div>
+  `;
+}
+
+function buildDashboardHTML(q){
+  if (!q){
+    return `<div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 mb-6 text-sm text-zinc-500">Live data unavailable — no quote was loaded before generating.</div>`;
+  }
+  const changeClass = q.up ? 'text-emerald-400' : 'text-red-400';
+  const changeSign = q.up ? '+' : '';
+
+  return `
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-px rounded-xl overflow-hidden border border-zinc-800 mb-6 bg-zinc-800">
+      <div class="bg-zinc-900 p-4">
+        <div class="text-[10.5px] mono text-zinc-500 uppercase tracking-wider mb-2">Price</div>
+        <div class="mono text-lg">$${q.price.toFixed(2)}</div>
+      </div>
+      <div class="bg-zinc-900 p-4">
+        <div class="text-[10.5px] mono text-zinc-500 uppercase tracking-wider mb-2">Change</div>
+        <div class="mono text-lg ${changeClass}">${changeSign}${q.change.toFixed(2)} (${changeSign}${q.pct.toFixed(2)}%)</div>
+      </div>
+      <div class="bg-zinc-900 p-4">
+        <div class="text-[10.5px] mono text-zinc-500 uppercase tracking-wider mb-2">Day range</div>
+        <div class="mono text-[15px]">$${q.low.toFixed(2)} – $${q.high.toFixed(2)}</div>
+      </div>
+      <div class="bg-zinc-900 p-4">
+        <div class="text-[10.5px] mono text-zinc-500 uppercase tracking-wider mb-2">Market cap</div>
+        <div class="mono text-lg">${fmtMarketCap(q.marketCap)}</div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 md:p-6 mb-10">
+      <div class="text-[11px] mono text-zinc-500 uppercase tracking-wider mb-3">Key statistics · ${q.exchange} · ${q.currency}</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+        ${statRow("Open", `$${fmtNum(q.open)}`)}
+        ${statRow("Previous Close", `$${fmtNum(q.prevClose)}`)}
+        ${statRow("Day's Range", `$${fmtNum(q.low)} – $${fmtNum(q.high)}`)}
+        ${statRow("52-Week Range", q.week52Low ? `$${fmtNum(q.week52Low)} – $${fmtNum(q.week52High)}` : '—')}
+        ${statRow("Volume", fmtVolume(q.volume))}
+        ${statRow("Shares Out", fmtShares(q.sharesOut))}
+        ${statRow("Market Cap", fmtMarketCap(q.marketCap))}
+        ${statRow("Revenue (ttm)", fmtBig(q.revenueTTM))}
+        ${statRow("PE Ratio", fmtNum(q.peTTM))}
+        ${statRow("Forward PE", fmtNum(q.peForward))}
+        ${statRow("EPS (ttm)", fmtNum(q.epsTTM))}
+        ${statRow("Net Margin (ttm)", q.netMargin !== undefined ? fmtNum(q.netMargin) + '%' : '—')}
+        ${statRow("Beta", fmtNum(q.beta))}
+        ${statRow("Dividend Yield", q.dividendYield !== undefined ? fmtNum(q.dividendYield) + '%' : '—')}
+      </div>
+    </div>
+  `;
+}
+
+function section(num, title, items){
+  return `
+    <div class="mb-10">
+      <div class="mono text-[11px] text-zinc-600 tracking-widest mb-1.5">${num}</div>
+      <h2 class="text-xl font-medium mb-3">${title}</h2>
+      <ul class="divide-y divide-zinc-800 border-t border-zinc-800">
+        ${items.map(li => `<li class="py-3 text-[15px] leading-relaxed text-zinc-400">${li}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+}
+
+function renderReport(symbol, companyName){
+  const today = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  const q = lastQuoteData && lastQuoteData.symbol === symbol ? lastQuoteData : null;
+  const displayName = q ? q.name : (companyName || symbol);
+  const content = generateThesisContent(q, symbol);
+
+  reportWrap.innerHTML = `
+    <div class="w-full max-w-3xl pb-24">
+      <div class="border-b border-zinc-800 pb-6 mb-8">
+        <div class="text-[11px] mono text-indigo-300 uppercase tracking-wider mb-2">Investment Thesis</div>
+        <h1 class="text-3xl md:text-4xl font-medium">${displayName}</h1>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <span class="text-[11.5px] mono border border-zinc-800 rounded-full px-3 py-1 text-zinc-400">Ticker <b class="text-white font-medium">${symbol}</b></span>
+          <span class="text-[11.5px] mono border border-zinc-800 rounded-full px-3 py-1 text-zinc-400">Exchange <b class="text-white font-medium">${q ? q.exchange : '—'}</b></span>
+          <span class="text-[11.5px] mono border border-zinc-800 rounded-full px-3 py-1 text-zinc-400">Generated <b class="text-white font-medium">${today}</b></span>
+          <span class="text-[11.5px] mono border border-indigo-500/30 rounded-full px-3 py-1 text-indigo-300">Free preview · data-templated analysis</span>
+        </div>
+      </div>
+
+      ${buildAiScoreHTML(q)}
+
+      ${buildDashboardHTML(q)}
+
+      ${section("01", "Business Overview", content.overview)}
+      ${section("02", "Growth Drivers", content.growth)}
+      ${section("03", "Competitive Advantages", content.moat)}
+      ${section("04", "Risks", content.risks)}
+
+      <div class="mb-10">
+        <div class="mono text-[11px] text-zinc-600 tracking-widest mb-1.5">05</div>
+        <h2 class="text-xl font-medium mb-3">Bull vs. Bear</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-emerald-500/25 bg-zinc-900/40 p-5">
+            <div class="text-[11px] mono uppercase tracking-wider text-emerald-400 mb-2">Bull case</div>
+            <p class="text-sm text-zinc-400 leading-relaxed">${content.bull}</p>
+          </div>
+          <div class="rounded-xl border border-red-500/25 bg-zinc-900/40 p-5">
+            <div class="text-[11px] mono uppercase tracking-wider text-red-400 mb-2">Bear case</div>
+            <p class="text-sm text-zinc-400 leading-relaxed">${content.bear}</p>
+          </div>
+        </div>
+      </div>
+
+      ${section("06", "Key Metrics", content.metrics)}
+
+      <div class="pt-6 border-t border-zinc-800 text-[12px] text-zinc-600 leading-relaxed">
+        This analysis is generated from a template driven by ${symbol}'s live financial data (growth, margins, valuation, sector) — it is not yet written by an LLM, so the reasoning is rule-based rather than genuinely analytical. It is not investment advice.
+      </div>
+    </div>
+  `;
+}
+
+goBtn.addEventListener('click', async () => {
+  const symbol = input.value.trim().toUpperCase();
+  if (!symbol){ input.focus(); return; }
+
+  goBtn.disabled = true;
+  reportWrap.innerHTML = `
+    <div class="w-full max-w-3xl text-center py-20 mono text-sm text-zinc-500">
+      Pulling filings, building the model, drafting the case for ${symbol}…
+      <div class="loading-bar w-56 h-[2px] bg-zinc-800 mx-auto mt-5"></div>
+    </div>
+  `;
+  reportWrap.scrollIntoView({behavior:'smooth', block:'start'});
+
+  if (!lastQuoteData || lastQuoteData.symbol !== symbol){
+    await fetchQuote(symbol);
+  }
+
+  setTimeout(() => {
+    const companyName = lastQuoteData ? lastQuoteData.name : null;
+    renderReport(symbol, companyName);
+    goBtn.disabled = false;
+  }, 1000);
+});
+
+input.addEventListener('keydown', (e) => { if (e.key === 'Enter') goBtn.click(); });
+
+// ---------------- Top Picks screener (fixed watchlist) ----------------
+const WATCHLIST = [
+  // Tech / software
+  "AAPL","MSFT","NVDA","GOOGL","AMZN","META","TSLA","AVGO","ORCL","CRM",
+  "ADBE","AMD","INTC","QCOM","CSCO","NOW","UBER","SHOP","PLTR","RBLX",
+  // Healthcare
+  "JNJ","PFE","UNH","ABBV","MRK","LLY","TMO","ABT",
+  // Consumer
+  "KO","PEP","PG","WMT","HD","COST","MCD","NKE","DIS",
+  // Financials
+  "JPM","BAC","GS","V","MA","AXP",
+  // Energy
+  "XOM","CVX",
+  // Industrials
+  "BA","CAT","GE","HON",
+  // Smaller / higher-beta for score spread
+  "RIVN","COIN"
+];
+
+async function fetchTickerForScreener(symbol){
+  try{
+    // Screener intentionally skips analyst recommendation + price-target calls here.
+    // With 50 tickers, adding those 2 endpoints per ticker (5 total vs. 3) was enough
+    // extra load to blow through Finnhub's free-tier rate limit, which silently killed
+    // profile2/metric data (Financials, Low Risk, Market Cap) for most rows.
+    // Analyst data is still used in the single-ticker "Generate thesis" report, where
+    // it's just 1 ticker's worth of calls and safe to include.
+    const [quoteRes, profileRes, metricRes] = await Promise.all([
+      fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${FINNHUB_KEY}`),
+      fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${symbol}&token=${FINNHUB_KEY}`),
+      fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${symbol}&metric=all&token=${FINNHUB_KEY}`)
+    ]);
+    const quote = await quoteRes.json();
+    const profile = await profileRes.json();
+    const metricData = await metricRes.json();
+    const m = (metricData && metricData.metric) ? metricData.metric : {};
+    if (!quote || typeof quote.c !== 'number' || quote.c === 0) return null;
+
+    const revenueTTM = (m.revenuePerShareTTM && profile.shareOutstanding)
+      ? m.revenuePerShareTTM * profile.shareOutstanding : undefined;
+
+    const potential = scoreGrowthPotential(profile.marketCapitalization, revenueTTM, m.revenueGrowthTTMYoy, null, null);
+    const profitability = scoreProfitability(m.netProfitMarginTTM, m.grossMarginTTM);
+    const risk = scoreRisk(m.beta, m['52WeekLow'], m['52WeekHigh'], quote.c);
+    const overall = combineScores([potential, profitability, risk]);
+
+    return {
+      symbol, name: profile.name || symbol,
+      price: quote.c, change: quote.d ?? 0, pct: quote.dp ?? 0, up: (quote.d ?? 0) >= 0,
+      marketCap: profile.marketCapitalization,
+      potential, profitability, risk, overall
+    };
+  }catch(e){
+    return null;
+  }
+}
+
+async function runScreener(){
+  const btn = document.getElementById('load-picks-btn');
+  const body = document.getElementById('top-picks-body');
+  btn.disabled = true;
+  btn.textContent = "Scoring watchlist…";
+  body.innerHTML = `<div class="text-sm text-zinc-500 mono">Fetching live fundamentals for ${WATCHLIST.length} tickers — this can take ~45-75s on the free API tier…</div>`;
+
+  try{
+    const results = [];
+    const batchSize = 3;
+    for (let i = 0; i < WATCHLIST.length; i += batchSize){
+      const batch = WATCHLIST.slice(i, i + batchSize);
+      const batchResults = await Promise.all(batch.map(fetchTickerForScreener));
+      results.push(...batchResults.filter(r => r !== null));
+      body.innerHTML = `<div class="text-sm text-zinc-500 mono">Scored ${Math.min(i+batchSize, WATCHLIST.length)} of ${WATCHLIST.length}…</div>`;
+      if (i + batchSize < WATCHLIST.length) await new Promise(r => setTimeout(r, 1200));
+    }
+
+    results.sort((a,b) => (b.overall ?? -1) - (a.overall ?? -1));
+    const top = results.slice(0, 10);
+
+    if (!top.length){
+      body.innerHTML = `<div class="text-sm text-zinc-500">Couldn't load enough data to score the watchlist right now — the free API tier may be rate-limited. Try again shortly.</div>`;
+      btn.disabled = false;
+      btn.textContent = "Run screener";
+      return;
+    }
+
+    body.innerHTML = `
+    <div class="overflow-x-auto rounded-xl border border-zinc-800">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-zinc-800 text-left text-zinc-500 text-[11px] uppercase tracking-wider">
+            <th class="px-4 py-3 font-medium">#</th>
+            <th class="px-4 py-3 font-medium">Company</th>
+            <th class="px-4 py-3 font-medium">AI Score</th>
+            <th class="px-4 py-3 font-medium">Rating</th>
+            <th class="px-4 py-3 font-medium">Change</th>
+            <th class="px-4 py-3 font-medium">Growth Potential</th>
+            <th class="px-4 py-3 font-medium">Financials</th>
+            <th class="px-4 py-3 font-medium">Low Risk</th>
+            <th class="px-4 py-3 font-medium">Market Cap</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${top.map((r, idx) => {
+            const rating = ratingLabel(r.overall);
+            const changeClass = r.up ? 'text-emerald-400' : 'text-red-400';
+            const changeSign = r.up ? '+' : '';
+            return `
+              <tr class="border-b border-zinc-800 last:border-0 hover:bg-zinc-900/40">
+                <td class="px-4 py-3 text-zinc-500">${idx+1}</td>
+                <td class="px-4 py-3">
+                  <div class="font-medium">${r.symbol}</div>
+                  <div class="text-zinc-500 text-[12.5px]">${r.name}</div>
+                </td>
+                <td class="px-4 py-3">${ringHTML(r.overall, 34, 4)}</td>
+                <td class="px-4 py-3"><span style="color:${rating.color}">${rating.text}</span></td>
+                <td class="px-4 py-3 mono ${changeClass}">${changeSign}${r.pct.toFixed(2)}%</td>
+                <td class="px-4 py-3">${ringHTML(r.potential, 30, 3)}</td>
+                <td class="px-4 py-3">${ringHTML(r.profitability, 30, 3)}</td>
+                <td class="px-4 py-3">${ringHTML(r.risk, 30, 3)}</td>
+                <td class="px-4 py-3 mono">${fmtMarketCap(r.marketCap)}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="text-[11.5px] text-zinc-600 mt-3">Scored ${results.length} of ${WATCHLIST.length} watchlist tickers just now. Not investment advice.</div>
+  `;
+  }catch(err){
+    console.error("Screener error:", err);
+    body.innerHTML = `<div class="text-sm text-red-400">Something went wrong while scoring the watchlist (${err && err.message ? err.message : 'unknown error'}). Try running it again — if this keeps happening, the free API tier may be rate-limiting these requests.</div>`;
+  }
+  btn.disabled = false;
+  btn.textContent = "Re-run screener";
+}
+
+document.getElementById('load-picks-btn').addEventListener('click', runScreener);
+
+// ---------------- My Portfolio ----------------
+const PORTFOLIO_KEY = 'portesis_portfolio_v1';
+let portfolio = [];
+try{
+  const saved = localStorage.getItem(PORTFOLIO_KEY);
+  portfolio = saved ? JSON.parse(saved) : [];
+}catch(e){ portfolio = []; }
+
+function savePortfolio(){
+  try{ localStorage.setItem(PORTFOLIO_KEY, JSON.stringify(portfolio)); }catch(e){}
+}
+
+function renderPortfolioChips(){
+  const chipsEl = document.getElementById('portfolio-chips');
+  const emptyEl = document.getElementById('portfolio-empty');
+  if (!portfolio.length){
+    chipsEl.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+  chipsEl.innerHTML = portfolio.map(sym => `
+    <span class="inline-flex items-center gap-2 text-sm mono border border-zinc-700 rounded-full pl-3 pr-2 py-1">
+      ${sym}
+      <button data-remove="${sym}" class="text-zinc-500 hover:text-white leading-none">×</button>
+    </span>
+  `).join('');
+  chipsEl.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      portfolio = portfolio.filter(s => s !== btn.getAttribute('data-remove'));
+      savePortfolio();
+      renderPortfolioChips();
+    });
+  });
+}
+renderPortfolioChips();
+
+document.getElementById('portfolio-add-btn').addEventListener('click', addToPortfolio);
+document.getElementById('portfolio-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addToPortfolio(); });
+
+function addToPortfolio(){
+  const input = document.getElementById('portfolio-input');
+  const sym = input.value.trim().toUpperCase();
+  if (!sym) return;
+  if (portfolio.length >= 25){
+    alert("Portfolio limited to 25 holdings for now, to keep rating time reasonable on the free API tier.");
+    return;
+  }
+  if (!portfolio.includes(sym)){
+    portfolio.push(sym);
+    savePortfolio();
+    renderPortfolioChips();
+  }
+  input.value = '';
+  input.focus();
+}
+
+async function fetchTickerForPortfolio(symbol){
+  try{
+    const [quoteRes, profileRes, metricRes] = await Promise.all([
+      fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${FINNHUB_KEY}`),
+      fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${symbol}&token=${FINNHUB_KEY}`),
+      fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${symbol}&metric=all&token=${FINNHUB_KEY}`)
+    ]);
+    const quote = await quoteRes.json();
+    const profile = await profileRes.json();
+    const metricData = await metricRes.json();
+    const m = (metricData && metricData.metric) ? metricData.metric : {};
+    if (!quote || typeof quote.c !== 'number' || quote.c === 0) return null;
+
+    const revenueTTM = (m.revenuePerShareTTM && profile.shareOutstanding)
+      ? m.revenuePerShareTTM * profile.shareOutstanding : undefined;
+
+    const potential = scoreGrowthPotential(profile.marketCapitalization, revenueTTM, m.revenueGrowthTTMYoy, null, null);
+    const financials = scoreProfitability(m.netProfitMarginTTM, m.grossMarginTTM);
+    const risk = scoreRisk(m.beta, m['52WeekLow'], m['52WeekHigh'], quote.c);
+    const overall = combineScores([potential, financials, risk]);
+
+    return {
+      symbol, name: profile.name || symbol,
+      industry: profile.finnhubIndustry || "an unspecified sector",
+      price: quote.c, change: quote.d ?? 0, pct: quote.dp ?? 0, up: (quote.d ?? 0) >= 0,
+      marketCap: profile.marketCapitalization,
+      potential, financials, risk, overall
+    };
+  }catch(e){
+    return null;
+  }
+}
+
+function marketCapTier(marketCapMillions){
+  if (!marketCapMillions && marketCapMillions !== 0) return "unknown-size";
+  const b = marketCapMillions / 1000;
+  if (b >= 200) return "mega/large-cap";
+  if (b >= 10) return "mid-cap";
+  return "small-cap";
+}
+
+function buildPortfolioBreakdown(holdings){
+  const valid = holdings.filter(h => h !== null);
+  const avg = (arr) => { const v = arr.filter(x => x !== null && x !== undefined); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
+
+  const avgOverall = avg(valid.map(h => h.overall));
+  const avgPotential = avg(valid.map(h => h.potential));
+  const avgFinancials = avg(valid.map(h => h.financials));
+  const avgRisk = avg(valid.map(h => h.risk));
+
+  const sectorCounts = {};
+  valid.forEach(h => { sectorCounts[h.industry] = (sectorCounts[h.industry] || 0) + 1; });
+  const sectorEntries = Object.entries(sectorCounts).sort((a,b) => b[1]-a[1]);
+  const topSector = sectorEntries[0];
+  const topSectorPct = topSector ? Math.round((topSector[1] / valid.length) * 100) : 0;
+
+  const capCounts = {};
+  valid.forEach(h => { const t = marketCapTier(h.marketCap); capCounts[t] = (capCounts[t]||0)+1; });
+  const capEntries = Object.entries(capCounts).sort((a,b) => b[1]-a[1]);
+  const topCapTier = capEntries[0];
+  const topCapPct = topCapTier ? Math.round((topCapTier[1] / valid.length) * 100) : 0;
+
+  const rating = ratingLabel(avgOverall);
+
+  let concentrationNote;
+  if (topSector && topSectorPct >= 50){
+    concentrationNote = `This portfolio is concentrated in ${topSector[0]} (${topSectorPct}% of rated holdings) — a sector-specific downturn would hit it harder than a diversified portfolio.`;
+  } else if (topSector){
+    concentrationNote = `Sector exposure is fairly spread out, with ${topSector[0]} as the largest single slice at ${topSectorPct}%.`;
+  } else {
+    concentrationNote = `Not enough data was available to assess sector concentration.`;
+  }
+
+  let sizeNote = topCapTier
+    ? `${topCapPct}% of rated holdings are ${topCapTier[0]} companies.`
+    : ``;
+
+  let growthNote = avgPotential === null ? ``
+    : avgPotential >= 6 ? `On average, holdings still have real room to grow — this portfolio leans toward earlier-stage upside rather than mature, fully-priced names.`
+    : avgPotential >= 4 ? `Average growth potential is moderate — a mix of names with room to run and names that are already fairly large or fully valued.`
+    : `Average growth potential is on the low side — this portfolio leans toward large, mature companies where outsized upside is less likely, even if they're individually high quality.`;
+
+  let riskNote = avgRisk === null ? ``
+    : avgRisk >= 6 ? `Overall volatility looks manageable — betas and price ranges across these holdings are relatively contained.`
+    : avgRisk >= 4 ? `Risk is moderate — expect noticeable price swings from at least some holdings.`
+    : `This portfolio skews higher-risk — betas and 52-week ranges suggest more volatility than a typical broad-market mix.`;
+
+  return {
+    avgOverall, avgPotential, avgFinancials, avgRisk, rating,
+    concentrationNote, sizeNote, growthNote, riskNote,
+    ratedCount: valid.length, totalCount: holdings.length
+  };
+}
+
+async function ratePortfolio(){
+  const btn = document.getElementById('rate-portfolio-btn');
+  const results = document.getElementById('portfolio-results');
+  if (!portfolio.length){
+    results.innerHTML = `<div class="text-sm text-zinc-500">Add at least one ticker above first.</div>`;
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Rating portfolio…";
+  results.innerHTML = `<div class="text-sm text-zinc-500 mono">Fetching live data for ${portfolio.length} holdings…</div>`;
+
+  try{
+    const holdings = [];
+    const batchSize = 3;
+    for (let i = 0; i < portfolio.length; i += batchSize){
+      const batch = portfolio.slice(i, i + batchSize);
+      const batchResults = await Promise.all(batch.map(fetchTickerForPortfolio));
+      holdings.push(...batchResults);
+      results.innerHTML = `<div class="text-sm text-zinc-500 mono">Scored ${Math.min(i+batchSize, portfolio.length)} of ${portfolio.length}…</div>`;
+      if (i + batchSize < portfolio.length) await new Promise(r => setTimeout(r, 1200));
+    }
+
+    const failed = portfolio.filter((sym, idx) => holdings[idx] === null);
+    const valid = holdings.filter(h => h !== null);
+
+    if (!valid.length){
+      results.innerHTML = `<div class="text-sm text-zinc-500">Couldn't load data for any of these tickers right now — check the symbols, or try again if the free API tier is rate-limited.</div>`;
+      btn.disabled = false;
+      btn.textContent = "Rate my portfolio";
+      return;
+    }
+
+    const bd = buildPortfolioBreakdown(holdings);
+
+    results.innerHTML = `
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 md:p-6 mb-6 flex flex-col sm:flex-row items-center sm:items-stretch gap-6">
+        <div class="flex flex-col items-center justify-center text-center">
+          <div class="text-[11px] mono text-zinc-500 uppercase tracking-wider mb-3">Portfolio Score</div>
+          ${ringHTML(bd.avgOverall, 84, 8)}
+          <div class="mt-2 text-sm font-medium" style="color:${bd.rating.color}">${bd.rating.text}</div>
+        </div>
+        <div class="flex-1 grid grid-cols-3 gap-4 items-center">
+          <div class="flex flex-col items-center gap-2">${ringHTML(bd.avgFinancials, 48, 5)}<span class="text-[11px] text-zinc-500 text-center">Avg Financials</span></div>
+          <div class="flex flex-col items-center gap-2">${ringHTML(bd.avgPotential, 48, 5)}<span class="text-[11px] text-zinc-500 text-center">Avg Growth Potential</span></div>
+          <div class="flex flex-col items-center gap-2">${ringHTML(bd.avgRisk, 48, 5)}<span class="text-[11px] text-zinc-500 text-center">Avg Low Risk</span></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 md:p-6 mb-6">
+        <div class="text-[11px] mono text-indigo-300 uppercase tracking-wider mb-3">AI Breakdown</div>
+        <div class="space-y-3 text-sm text-zinc-400 leading-relaxed">
+          <p>${bd.concentrationNote} ${bd.sizeNote}</p>
+          <p>${bd.growthNote}</p>
+          <p>${bd.riskNote}</p>
+          ${failed.length ? `<p class="text-zinc-600 text-[13px]">Couldn't load data for: ${failed.join(', ')} — check the ticker symbol(s), or the free API tier may be rate-limited.</p>` : ''}
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-zinc-800">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-zinc-800 text-left text-zinc-500 text-[11px] uppercase tracking-wider">
+              <th class="px-4 py-3 font-medium">Company</th>
+              <th class="px-4 py-3 font-medium">AI Score</th>
+              <th class="px-4 py-3 font-medium">Rating</th>
+              <th class="px-4 py-3 font-medium">Change</th>
+              <th class="px-4 py-3 font-medium">Growth Potential</th>
+              <th class="px-4 py-3 font-medium">Financials</th>
+              <th class="px-4 py-3 font-medium">Low Risk</th>
+              <th class="px-4 py-3 font-medium">Market Cap</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${valid.map(h => {
+              const rating = ratingLabel(h.overall);
+              const changeClass = h.up ? 'text-emerald-400' : 'text-red-400';
+              const changeSign = h.up ? '+' : '';
+              return `
+                <tr class="border-b border-zinc-800 last:border-0 hover:bg-zinc-900/40">
+                  <td class="px-4 py-3"><div class="font-medium">${h.symbol}</div><div class="text-zinc-500 text-[12.5px]">${h.name}</div></td>
+                  <td class="px-4 py-3">${ringHTML(h.overall, 34, 4)}</td>
+                  <td class="px-4 py-3"><span style="color:${rating.color}">${rating.text}</span></td>
+                  <td class="px-4 py-3 mono ${changeClass}">${changeSign}${h.pct.toFixed(2)}%</td>
+                  <td class="px-4 py-3">${ringHTML(h.potential, 30, 3)}</td>
+                  <td class="px-4 py-3">${ringHTML(h.financials, 30, 3)}</td>
+                  <td class="px-4 py-3">${ringHTML(h.risk, 30, 3)}</td>
+                  <td class="px-4 py-3 mono">${fmtMarketCap(h.marketCap)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="text-[11.5px] text-zinc-600 mt-3">Rated ${bd.ratedCount} of ${bd.totalCount} holdings just now. Not investment advice.</div>
+    `;
+  }catch(err){
+    console.error("Portfolio rating error:", err);
+    results.innerHTML = `<div class="text-sm text-red-400">Something went wrong while rating your portfolio (${err && err.message ? err.message : 'unknown error'}). Try again.</div>`;
+  }
+  btn.disabled = false;
+  btn.textContent = "Re-rate portfolio";
+}
+
+document.getElementById('rate-portfolio-btn').addEventListener('click', ratePortfolio);
+</script>
+</body>
+</html>
